@@ -4,8 +4,12 @@ import {
   listLeads,
   updateLeadStatus
 } from '../controllers/leadsController.js';
+import { authenticate } from '../middleware/auth.js';
 
 const router = express.Router();
+
+// Todas as rotas de leads requerem autenticação
+router.use(authenticate);
 
 // POST /leads - Criar lead
 router.post('/', createLead);

@@ -1,7 +1,9 @@
 const API_URL = 'http://localhost:3000/leads';
+const AUTH_API_URL = 'http://localhost:3000/auth';
 
 let allLeads = [];
 let filteredLeads = [];
+let currentUser = null;
 
 // Status válidos com labels
 const STATUS_LABELS = {
@@ -13,10 +15,101 @@ const STATUS_LABELS = {
     'perdido': 'Perdido'
 };
 
+// Obter token do localStorage
+function getToken() {
+    return localStorage.getItem('authToken');
+}
+
+// Verificar autenticação
+async function checkAuth() {
+    const token = getToken();
+    
+    if (!token) {
+        redirectToLogin();
+        return false;
+    }
+    
+    try {
+        const response = await fetch(`${AUTH_API_URL}/verify`, {
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        });
+        
+        if (!response.ok) {
+            throw new Error('Token inválido');
+        }
+        
+        const data = await response.json();
+        currentUser = data.user;
+        updateUserInfo();
+        return true;
+    } catch (error) {
+        console.error('Erro na autenticação:', error);
+        logout();
+        return false;
+    }
+}
+
+// Redirecionar para login
+function redirectToLogin() {
+    window.location.href = '/login.html';
+}
+
+// Logout
+function logout() {
+    localStorage.removeItem('authToken');
+    redirectToLogin();
+}
+
+// Atualizar informações do usuário no header
+function updateUserInfo() {
+    const userInfo = document.getElementById('userInfo');
+    if (userInfo && currentUser) {
+        userInfo.innerHTML = `
+            <span style="margin-right: 15px; font-size: 14px;">👤 ${currentUser.name}</span>
+            <button class="btn-icon" onclick="logout()" title="Sair">🚪</button>
+        `;
+    }
+}
+
+// Exportar logout para uso global
+window.logout = logout;
+
+// Função auxiliar para fazer requisições autenticadas
+async function authenticatedFetch(url, options = {}) {
+    const token = getToken();
+    
+    const headers = {
+        'Content-Type': 'application/json',
+        ...options.headers
+    };
+    
+    if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+    }
+    
+    const response = await fetch(url, {
+        ...options,
+        headers
+    });
+    
+    // Se não autorizado, redirecionar para login
+    if (response.status === 401) {
+        logout();
+        throw new Error('Sessão expirada. Faça login novamente.');
+    }
+    
+    return response;
+}
+
 // Inicializar aplicação
-document.addEventListener('DOMContentLoaded', () => {
-    loadLeads();
-    setupEventListeners();
+document.addEventListener('DOMContentLoaded', async () => {
+    const isAuthenticated = await checkAuth();
+    if (isAuthenticated) {
+        loadLeads();
+        setupEventListeners();
+    }
 });
 
 // Configurar event listeners
@@ -44,7 +137,7 @@ function setupEventListeners() {
 // Carregar leads da API
 async function loadLeads() {
     try {
-        const response = await fetch(API_URL);
+        const response = await authenticatedFetch(API_URL);
         if (!response.ok) throw new Error('Erro ao carregar leads');
         
         allLeads = await response.json();
@@ -52,7 +145,7 @@ async function loadLeads() {
         renderLeads();
     } catch (error) {
         console.error('Erro:', error);
-        showError('Erro ao carregar leads. Verifique se o servidor está rodando.');
+        showError(error.message || 'Erro ao carregar leads. Verifique se o servidor está rodando.');
     }
 }
 
@@ -176,11 +269,8 @@ async function handleLeadSubmit(e) {
     }
     
     try {
-        const response = await fetch(API_URL, {
+        const response = await authenticatedFetch(API_URL, {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
             body: JSON.stringify(leadData)
         });
         
@@ -206,11 +296,8 @@ async function handleStatusUpdate(e) {
     const newStatus = document.getElementById('newStatus').value;
     
     try {
-        const response = await fetch(`${API_URL}/${leadId}/status`, {
+        const response = await authenticatedFetch(`${API_URL}/${leadId}/status`, {
             method: 'PATCH',
-            headers: {
-                'Content-Type': 'application/json'
-            },
             body: JSON.stringify({ status: newStatus })
         });
         

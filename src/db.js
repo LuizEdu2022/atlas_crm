@@ -18,8 +18,26 @@ const db = new sqlite3.Database(dbPath, (err) => {
   }
 });
 
-// Inicializar tabela de leads
+// Inicializar tabelas
 function initializeDatabase() {
+  // Tabela de usuários
+  db.run(`
+    CREATE TABLE IF NOT EXISTS users (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      email TEXT UNIQUE NOT NULL,
+      password TEXT NOT NULL,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )
+  `, (err) => {
+    if (err) {
+      console.error('Erro ao criar tabela de usuários:', err.message);
+    } else {
+      console.log('Tabela de usuários inicializada.');
+    }
+  });
+
+  // Tabela de leads
   db.run(`
     CREATE TABLE IF NOT EXISTS leads (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -32,7 +50,7 @@ function initializeDatabase() {
     )
   `, (err) => {
     if (err) {
-      console.error('Erro ao criar tabela:', err.message);
+      console.error('Erro ao criar tabela de leads:', err.message);
     } else {
       console.log('Tabela de leads inicializada.');
     }
