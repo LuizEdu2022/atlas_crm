@@ -16,14 +16,16 @@ npm install
 ## ▶️ Executar
 
 ```bash
-# Iniciar servidor
+# Iniciar o sistema
 npm start
-
-# Ou em modo desenvolvimento (com watch)
-npm run dev
 ```
 
 O servidor estará disponível em `http://localhost:3000`
+
+**Modo desenvolvimento (com auto-reload):**
+```bash
+npm run dev
+```
 
 ## 🌐 Interface Web
 
