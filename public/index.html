@@ -30,18 +30,7 @@
                         <label>Data Final</label>
                         <input type="date" id="endDate" class="filter-input">
                     </div>
-                    <div class="filter-group">
-                        <label>Status</label>
-                        <select id="statusFilter" class="filter-select">
-                            <option value="">- Todos -</option>
-                            <option value="novo">Novo</option>
-                            <option value="contato_realizado">Contato Realizado</option>
-                            <option value="qualificado">Qualificado</option>
-                            <option value="proposta_enviada">Proposta Enviada</option>
-                            <option value="ganho">Ganho</option>
-                            <option value="perdido">Perdido</option>
-                        </select>
-                    </div>
+                    <!-- Filtro de status removido - Kanban mostra todos os status -->
                     <div class="filter-group">
                         <label>Origem</label>
                         <input type="text" id="sourceFilter" class="filter-input" placeholder="Filtrar por origem">
@@ -55,27 +44,68 @@
             </div>
         </section>
 
-        <!-- Tabela de Leads -->
-        <section class="table-section">
-            <div class="table-container">
-                <table class="leads-table">
-                    <thead>
-                        <tr>
-                            <th>Data Criação</th>
-                            <th>Nome</th>
-                            <th>Email</th>
-                            <th>Telefone</th>
-                            <th>Origem</th>
-                            <th>Status</th>
-                            <th>Ações</th>
-                        </tr>
-                    </thead>
-                    <tbody id="leadsTableBody">
-                        <tr>
-                            <td colspan="7" class="loading">Carregando leads...</td>
-                        </tr>
-                    </tbody>
-                </table>
+        <!-- Kanban Board -->
+        <section class="kanban-section" id="kanbanSection">
+            <div class="kanban-board" id="kanbanBoard">
+                <!-- Coluna: Novo -->
+                <div class="kanban-column" data-status="novo">
+                    <div class="kanban-column-header">
+                        <h3>Novo</h3>
+                        <span class="kanban-count" id="count-novo">0</span>
+                    </div>
+                    <div class="kanban-column-body" ondrop="handleDrop(event, 'novo')" ondragover="handleDragOver(event)">
+                    </div>
+                </div>
+
+                <!-- Coluna: Contato Realizado -->
+                <div class="kanban-column" data-status="contato_realizado">
+                    <div class="kanban-column-header">
+                        <h3>Contato Realizado</h3>
+                        <span class="kanban-count" id="count-contato_realizado">0</span>
+                    </div>
+                    <div class="kanban-column-body" ondrop="handleDrop(event, 'contato_realizado')" ondragover="handleDragOver(event)">
+                    </div>
+                </div>
+
+                <!-- Coluna: Qualificado -->
+                <div class="kanban-column" data-status="qualificado">
+                    <div class="kanban-column-header">
+                        <h3>Qualificado</h3>
+                        <span class="kanban-count" id="count-qualificado">0</span>
+                    </div>
+                    <div class="kanban-column-body" ondrop="handleDrop(event, 'qualificado')" ondragover="handleDragOver(event)">
+                    </div>
+                </div>
+
+                <!-- Coluna: Proposta Enviada -->
+                <div class="kanban-column" data-status="proposta_enviada">
+                    <div class="kanban-column-header">
+                        <h3>Proposta Enviada</h3>
+                        <span class="kanban-count" id="count-proposta_enviada">0</span>
+                    </div>
+                    <div class="kanban-column-body" ondrop="handleDrop(event, 'proposta_enviada')" ondragover="handleDragOver(event)">
+                    </div>
+                </div>
+
+                <!-- Coluna: Ganho -->
+                <div class="kanban-column" data-status="ganho">
+                    <div class="kanban-column-header">
+                        <h3>Ganho</h3>
+                        <span class="kanban-count" id="count-ganho">0</span>
+                    </div>
+                    <div class="kanban-column-body" ondrop="handleDrop(event, 'ganho')" ondragover="handleDragOver(event)">
+                    </div>
+                </div>
+
+                <!-- Coluna: Perdido -->
+                <div class="kanban-column" data-status="perdido">
+                    <div class="kanban-column-header">
+                        <h3>Perdido</h3>
+                        <span class="kanban-count" id="count-perdido">0</span>
+                    </div>
+                    <div class="kanban-column-body" ondrop="handleDrop(event, 'perdido')" ondragover="handleDragOver(event)">
+                    </div>
+                </div>
             </div>
         </section>
     </div>
@@ -157,6 +187,11 @@
     </div>
 
     <script src="/js/app.js"></script>
+    
+    <!-- Footer -->
+    <footer class="footer">
+        <p>Developed by LEM DEV</p>
+    </footer>
 </body>
 </html>
 

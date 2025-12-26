@@ -32,10 +32,18 @@ export async function createLead(req, res) {
     // Buscar o lead criado
     const lead = await db.getAsync('SELECT * FROM leads WHERE id = ?', [result.lastID]);
 
+    if (!lead) {
+      return res.status(500).json({ error: 'Lead criado mas não foi possível recuperá-lo' });
+    }
+
     res.status(201).json(lead);
   } catch (error) {
     console.error('Erro ao criar lead:', error);
-    res.status(500).json({ error: 'Erro interno do servidor' });
+    console.error('Stack trace:', error.stack);
+    res.status(500).json({ 
+      error: 'Erro interno do servidor',
+      details: process.env.NODE_ENV === 'development' ? error.message : undefined
+    });
   }
 }
 

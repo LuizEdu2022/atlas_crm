@@ -58,7 +58,19 @@ function initializeDatabase() {
 }
 
 // Promisificar métodos do banco para facilitar uso com async/await
-db.runAsync = promisify(db.run.bind(db));
+// runAsync precisa preservar o contexto para retornar lastID
+db.runAsync = function(sql, params) {
+  return new Promise((resolve, reject) => {
+    db.run(sql, params, function(err) {
+      if (err) {
+        reject(err);
+      } else {
+        resolve({ lastID: this.lastID, changes: this.changes });
+      }
+    });
+  });
+};
+
 db.getAsync = promisify(db.get.bind(db));
 db.allAsync = promisify(db.all.bind(db));
 
